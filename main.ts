@@ -30,6 +30,13 @@ if (LINE.length < 1 || LINE.length > 280 || LINE.trim() === "") {
   process.exit(1);
 }
 
+// The entry must be exactly one line: any newline inside the string
+// would silently split the entry across lines in entry.txt.
+if (LINE.includes("\n") || LINE.includes("\r")) {
+  console.error("entry line fails the gate: must be a single line");
+  process.exit(1);
+}
+
 mkdirSync(outDir, { recursive: true });
 
 // Write straight to the destination file (no temp-file indirection),
