@@ -37,6 +37,19 @@ if (LINE.includes("\n") || LINE.includes("\r")) {
   process.exit(1);
 }
 
+// A stray control character (tab, bell, escape and friends) would be
+// invisible in most editors yet could trip the grader's parser or
+// mangle how the line renders, so scan every character and refuse
+// anything below the space character or the DEL byte that is not
+// already handled above.
+for (const ch of LINE) {
+  const code = ch.codePointAt(0) ?? 0;
+  if ((code < 0x20 && code !== 0x0a && code !== 0x0d) || code === 0x7f) {
+    console.error("entry line fails the gate: contains a control character");
+    process.exit(1);
+  }
+}
+
 mkdirSync(outDir, { recursive: true });
 
 // Write straight to the destination file (no temp-file indirection),
